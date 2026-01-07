@@ -1,25 +1,50 @@
 package main
 
 import (
-	"errors"
+	"context"
+	"fmt"
 	"log"
-	"os"
-
-	"01.tomorrow-school.ai/git/bsagidan/ascii-art.git/internal/app"
-	"01.tomorrow-school.ai/git/bsagidan/ascii-art.git/internal/validation"
+	"net/http"
+	"os/signal"
+	"syscall"
+	"time"
 )
 
+func NewHelloHandler(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintf(w, "Hello")
+}
+
 func main() {
-	log.SetFlags(0)
+	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer cancel()
 
-	args := os.Args[1:]
+	mux := http.NewServeMux()
+	mux.HandleFunc("/hello", NewHelloHandler)
 
-	err := app.Run(args)
-	if err != nil {
-		if errors.Is(err, validation.ErrEmptyArgsList) || errors.Is(err, validation.ErrArgsListExceeded) {
-			log.Fatalf("%v\nusage: go run /cmd/main.go \"Text\"", err)
+	server := http.Server{
+		Addr:    ":8080",
+		Handler: mux,
+	}
+
+	// Graceful server shutdown
+	go func() {
+		<-ctx.Done()
+		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer shutdownCancel()
+
+		log.Println("[server] shutting down...")
+
+		if err := server.Shutdown(shutdownCtx); err != nil {
+			log.Printf("[error] server shutdown: %v", err)
 		}
 
-		log.Fatal(err)
+		log.Printf("[server] server shutdown gracefully")
+	}()
+
+	// Start http server
+	log.Printf("[server] HTTP server running at http://localhost%s", server.Addr)
+	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Fatalf("[fatal] HTTP server start: %v", err)
 	}
+
 }
