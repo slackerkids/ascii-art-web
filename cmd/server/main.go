@@ -3,15 +3,48 @@ package main
 import (
 	"context"
 	"fmt"
+	"html/template"
 	"log"
 	"net/http"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"01.tomorrow-school.ai/git/bsagidan/ascii-art.git/internal/service"
 )
 
-func NewHelloHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintf(w, "Hello")
+type Data struct {
+	AsciiText string
+}
+
+func NewHomeHandler(w http.ResponseWriter, r *http.Request) {
+	text := r.URL.Query().Get("text")
+
+	font, err := service.NewFont("standard.txt")
+	if err != nil {
+		log.Fatalf("creating font: %v", err)
+	}
+
+	asciiText, err := font.AsciiString(text)
+	if err != nil {
+		log.Fatalf("creating ascii text: %v", err)
+	}
+
+	tmpl, err := template.ParseFiles("templates/base.html")
+	if err != nil {
+		fmt.Printf("parsing template: %v", err)
+	}
+
+	fmt.Print(asciiText)
+
+	err = tmpl.ExecuteTemplate(w, "base.html", Data{AsciiText: asciiText})
+	if err != nil {
+		fmt.Printf("Executing template: %v", err)
+	}
+}
+
+func NewAsciiHandler(w http.ResponseWriter, r *http.Request) {
+
 }
 
 func main() {
@@ -19,7 +52,8 @@ func main() {
 	defer cancel()
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/hello", NewHelloHandler)
+	mux.HandleFunc("/", NewHomeHandler)
+	mux.HandleFunc("/ascii-art", NewAsciiHandler)
 
 	server := http.Server{
 		Addr:    ":8080",
