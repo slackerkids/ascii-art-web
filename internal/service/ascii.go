@@ -26,14 +26,14 @@ type Font struct {
 	body     [][]string
 }
 
-func NewFont(fontName string, file *os.File) (*Font, error) {
-	// File and fontName related errors handled in app.go. This is defensive checks
-	if file == nil {
-		return nil, fmt.Errorf("checking file: %w", ErrFileNotProvided)
-	}
-
+func NewFont(fontName string) (*Font, error) {
 	if fontName == "" {
 		return nil, fmt.Errorf("checking font name: %w", ErrFontNameNotProvided)
+	}
+
+	file, err := os.Open("assets/" + fontName)
+	if err != nil {
+		return nil, fmt.Errorf("ascii banner load: %w", ErrFileNotProvided)
 	}
 
 	allowedAsciiChars := maxAsciiChar - asciiSpace

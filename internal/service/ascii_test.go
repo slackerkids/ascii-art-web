@@ -104,20 +104,20 @@ func TestNewFont(t *testing.T) {
 	}{
 		{
 			name:    "input_file_is_nil",
-			args:    args{fontName: "assets/standard.txt", file: nil},
+			args:    args{fontName: "assets/standard.txt"},
 			want:    nil,
 			wantErr: true,
 		},
 		{
 			name:    "input_font_name_is_nil",
-			args:    args{fontName: "", file: nil},
+			args:    args{fontName: ""},
 			want:    nil,
 			wantErr: true,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := NewFont(tt.args.fontName, tt.args.file)
+			got, err := NewFont(tt.args.fontName)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("NewFont() error = %v, wantErr %v", err, tt.wantErr)
 				return
