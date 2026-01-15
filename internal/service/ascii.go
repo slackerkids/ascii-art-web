@@ -12,6 +12,9 @@ const (
 	maxAsciiChar    = 127
 	asciiSpace      = 32
 	asciiCharHeight = 8
+
+	assetsPath = "assets/"
+	extension  = ".txt"
 )
 
 var (
@@ -31,10 +34,12 @@ func NewFont(fontName string) (*Font, error) {
 		return nil, fmt.Errorf("checking font name: %w", ErrFontNameNotProvided)
 	}
 
-	file, err := os.Open("assets/" + fontName)
+	fontName = fontName + extension
+	file, err := os.Open(assetsPath + fontName)
 	if err != nil {
 		return nil, fmt.Errorf("ascii banner load: %w", ErrFileNotProvided)
 	}
+	defer file.Close()
 
 	allowedAsciiChars := maxAsciiChar - asciiSpace
 	font := make([][]string, allowedAsciiChars)

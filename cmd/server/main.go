@@ -18,9 +18,26 @@ type Data struct {
 }
 
 func NewHomeHandler(w http.ResponseWriter, r *http.Request) {
-	text := r.URL.Query().Get("text")
+	tmpl, err := template.ParseFiles("templates/base.html")
+	if err != nil {
+		fmt.Printf("parsing template: %v", err)
+	}
 
-	font, err := service.NewFont("standard.txt")
+	err = tmpl.ExecuteTemplate(w, "base.html", Data{AsciiText: ""})
+	if err != nil {
+		fmt.Printf("Executing template: %v", err)
+	}
+}
+
+func NewAsciiHandler(w http.ResponseWriter, r *http.Request) {
+	text := r.FormValue("text")
+	fontName := r.FormValue("fontname")
+
+	if fontName == "" {
+		fontName = "standard"
+	}
+
+	font, err := service.NewFont(fontName)
 	if err != nil {
 		log.Fatalf("creating font: %v", err)
 	}
@@ -35,16 +52,10 @@ func NewHomeHandler(w http.ResponseWriter, r *http.Request) {
 		fmt.Printf("parsing template: %v", err)
 	}
 
-	fmt.Print(asciiText)
-
 	err = tmpl.ExecuteTemplate(w, "base.html", Data{AsciiText: asciiText})
 	if err != nil {
 		fmt.Printf("Executing template: %v", err)
 	}
-}
-
-func NewAsciiHandler(w http.ResponseWriter, r *http.Request) {
-
 }
 
 func main() {
