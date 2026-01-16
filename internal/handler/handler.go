@@ -1,16 +1,21 @@
 package handler
 
-import "net/http"
+import (
+	"html/template"
+	"net/http"
+)
 
 type Page struct {
 	Data any
 }
 
+var tmpl = template.Must(template.ParseFiles("templates/base.html"))
+
 func New() *http.ServeMux {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/", HomeHandler)
-	mux.HandleFunc("/ascii-art", AsciiHandler)
+	mux.HandleFunc("GET /", HomeHandler)
+	mux.HandleFunc("POST /ascii-art", AsciiHandler)
 
 	return mux
 }

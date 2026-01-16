@@ -29,6 +29,10 @@ type Font struct {
 	body     [][]string
 }
 
+// var fonts = map[string]Font{}
+
+// func InitFonts()
+
 func NewFont(fontName string) (*Font, error) {
 	if fontName == "" {
 		return nil, fmt.Errorf("checking font name: %w", ErrFontNameNotProvided)

@@ -20,8 +20,9 @@
                 <input type="radio" name="fontname" value="thinkertoy" id="thinkertoy">
                 <label for="thinkertoy">Thinkertoy</label>
         </form>
-
+        {{if .}}
         <pre>{{.Data}}</pre>
+        {{end}}
 </body>
 
 </html>

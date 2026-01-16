@@ -2,7 +2,6 @@ package handler
 
 import (
 	"fmt"
-	"html/template"
 	"log"
 	"net/http"
 
@@ -25,11 +24,6 @@ func AsciiHandler(w http.ResponseWriter, r *http.Request) {
 	asciiText, err := font.AsciiString(text)
 	if err != nil {
 		log.Fatalf("creating ascii text: %v", err)
-	}
-
-	tmpl, err := template.ParseFiles("templates/base.html")
-	if err != nil {
-		fmt.Printf("parsing template: %v", err)
 	}
 
 	err = tmpl.ExecuteTemplate(w, "base.html", Page{Data: asciiText})
