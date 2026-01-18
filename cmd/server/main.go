@@ -9,11 +9,17 @@ import (
 	"time"
 
 	"01.tomorrow-school.ai/git/bsagidan/ascii-art.git/internal/handler"
+	"01.tomorrow-school.ai/git/bsagidan/ascii-art.git/internal/service"
 )
 
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()
+
+	// Ascii service startup
+	if err := service.InitFonts(); err != nil {
+		log.Fatalf("loading fonts: %v", err)
+	}
 
 	server := http.Server{
 		Addr:    ":8080",

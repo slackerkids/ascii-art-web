@@ -91,7 +91,7 @@ func TestFont_AsciiString(t *testing.T) {
 	}
 }
 
-func TestNewFont(t *testing.T) {
+func TestLoadFont(t *testing.T) {
 	type args struct {
 		fontName string
 		file     *os.File
@@ -117,7 +117,7 @@ func TestNewFont(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := NewFont(tt.args.fontName)
+			got, err := loadFont(tt.args.fontName)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("NewFont() error = %v, wantErr %v", err, tt.wantErr)
 				return

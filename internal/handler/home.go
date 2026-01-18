@@ -1,13 +1,15 @@
 package handler
 
 import (
-	"fmt"
+	"log"
 	"net/http"
 )
 
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
 	err := tmpl.Execute(w, nil)
 	if err != nil {
-		fmt.Printf("Executing template: %v", err)
+		http.Error(w, "Failed to render page", http.StatusInternalServerError)
+		log.Printf("template error: %v", err)
+		return
 	}
 }
