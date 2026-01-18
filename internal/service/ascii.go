@@ -12,13 +12,19 @@ const (
 	maxAsciiChar    = 127
 	asciiSpace      = 32
 	asciiCharHeight = 8
+
+	assetsPath = "assets/"
+	extension  = ".txt"
 )
 
+var fontsCache = make(map[string]*Font)
+
 var (
-	ErrIncorrectFormat     = errors.New("incorrect format")
-	ErrCharNotLoaded       = errors.New("character not loaded into font body")
-	ErrFileNotProvided     = errors.New("provided file is nil")
-	ErrFontNameNotProvided = errors.New("provided font name is empty")
+	ErrIncorrectFormat = errors.New("incorrect format")
+	ErrCharNotLoaded   = errors.New("character not loaded")
+
+	ErrFontNotFound    = errors.New("font file not found")
+	ErrInvalidFontName = errors.New("invalid font name")
 )
 
 type Font struct {
@@ -26,15 +32,42 @@ type Font struct {
 	body     [][]string
 }
 
-func NewFont(fontName string, file *os.File) (*Font, error) {
-	// File and fontName related errors handled in app.go. This is defensive checks
-	if file == nil {
-		return nil, fmt.Errorf("checking file: %w", ErrFileNotProvided)
+func InitFonts() error {
+	fonts := []string{"standard", "shadow", "thinkertoy"}
+
+	for _, name := range fonts {
+		font, err := loadFont(name)
+		if err != nil {
+			return fmt.Errorf("loading %s: %w", name, err)
+		}
+		fontsCache[name] = font
 	}
 
-	if fontName == "" {
-		return nil, fmt.Errorf("checking font name: %w", ErrFontNameNotProvided)
+	return nil
+}
+
+func GetFont(name string) (*Font, error) {
+	font, exists := fontsCache[name]
+	if !exists {
+		return nil, ErrInvalidFontName
 	}
+	return font, nil
+}
+
+func loadFont(fontName string) (*Font, error) {
+	if fontName == "" {
+		return nil, fmt.Errorf("checking font name: %w", ErrInvalidFontName)
+	}
+
+	fontName = fontName + extension
+	file, err := os.Open(assetsPath + fontName)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, fmt.Errorf("%w: %s", ErrFontNotFound, fontName)
+		}
+		return nil, fmt.Errorf("opening font file: %w", err)
+	}
+	defer file.Close()
 
 	allowedAsciiChars := maxAsciiChar - asciiSpace
 	font := make([][]string, allowedAsciiChars)
@@ -119,12 +152,4 @@ func SplitByNewline(s string) []string {
 	}
 
 	return lines
-}
-
-func (f Font) Print(text string) {
-	if text == "" {
-		return
-	}
-
-	fmt.Print(text)
 }

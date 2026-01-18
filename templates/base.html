@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ascii-Art-Web</title>
+</head>
+
+<body>
+        <h1>Ascii Art Web</h1>
+        <form action="/ascii-art" method="post">
+                <input type="text" name="text">
+                <input type="submit" value="Process">
+                <br>
+                <input type="radio" name="fontname" value="shadow" id="shadow">
+                <label for="shadow">Shadow</label>
+                <input type="radio" name="fontname" value="standard" id="standard">
+                <label for="standard">Standard</label>
+                <input type="radio" name="fontname" value="thinkertoy" id="thinkertoy">
+                <label for="thinkertoy">Thinkertoy</label>
+        </form>
+        {{if .}}
+        <pre>{{.Data}}</pre>
+        {{end}}
+</body>
+
+</html>
