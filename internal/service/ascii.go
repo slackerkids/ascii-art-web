@@ -153,11 +153,3 @@ func SplitByNewline(s string) []string {
 
 	return lines
 }
-
-func (f Font) Print(text string) {
-	if text == "" {
-		return
-	}
-
-	fmt.Print(text)
-}
