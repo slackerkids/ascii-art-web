@@ -8,12 +8,25 @@ import (
 )
 
 func AsciiHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "Invalid form data", http.StatusBadRequest)
 		return
 	}
 
-	text := r.FormValue("text")
+	// Check for unexpected fields
+	allowedFields := map[string]bool{
+		"text":     true,
+		"fontname": true,
+	}
+
+	for key := range r.Form {
+		if !allowedFields[key] {
+			http.Error(w, "Unexpected field: "+key, http.StatusBadRequest)
+			return
+		}
+	}
+
+	text := r.Form.Get("text")
 	if text == "" {
 		http.Error(w, "Text is required", http.StatusBadRequest)
 		return
@@ -24,7 +37,7 @@ func AsciiHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fontName := r.FormValue("fontname")
+	fontName := r.Form.Get("fontname")
 
 	if fontName == "" {
 		fontName = "standard"
