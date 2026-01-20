@@ -3,6 +3,7 @@ package handler
 import (
 	"log"
 	"net/http"
+	"strings"
 
 	"01.tomorrow-school.ai/git/bsagidan/ascii-art.git/internal/service"
 )
@@ -31,6 +32,9 @@ func AsciiHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Text is required", http.StatusBadRequest)
 		return
 	}
+
+	text = strings.ReplaceAll(text, "\r\n", "\n")
+	text = strings.ReplaceAll(text, "\r", "\n")
 
 	if err := service.IsASCII(text); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)

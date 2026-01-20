@@ -203,32 +203,3 @@ func TestFont_GetChar(t *testing.T) {
 		})
 	}
 }
-
-func TestSplitByNewline(t *testing.T) {
-	type args struct {
-		s string
-	}
-	tests := []struct {
-		name string
-		args args
-		want []string
-	}{
-		{
-			name: "splitted_by_newline",
-			args: args{s: "Hello\nThere"},
-			want: []string{"Hello", "There"},
-		},
-		{
-			name: "two_newlines",
-			args: args{s: "\n\n"},
-			want: []string{"", ""},
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := SplitByNewline(tt.args.s); !reflect.DeepEqual(got, tt.want) {
-				t.Errorf("SplitByNewline() = %v, want %v", got, tt.want)
-			}
-		})
-	}
-}

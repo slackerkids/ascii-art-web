@@ -14,7 +14,7 @@ var (
 // Validates input for ascii character
 func IsASCII(s string) error {
 	for _, r := range s {
-		if 32 > r || r > unicode.MaxASCII {
+		if (32 > r || r > unicode.MaxASCII) && r != '\n' {
 			return fmt.Errorf("error: %w", ErrNotASCII)
 		}
 	}

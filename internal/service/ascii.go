@@ -113,10 +113,9 @@ func (f Font) AsciiString(text string) (string, error) {
 
 	var builder strings.Builder
 
-	text = strings.ReplaceAll(text, "\\n", "\n")
-	textSlice := SplitByNewline(text)
+	lines := strings.SplitSeq(text, "\n")
 
-	for _, line := range textSlice {
+	for line := range lines {
 		if line == "" {
 			builder.WriteRune('\n')
 			continue
@@ -137,19 +136,4 @@ func (f Font) AsciiString(text string) (string, error) {
 	}
 
 	return builder.String(), nil
-}
-
-// SplitByNewline splits a string by newline characters.
-func SplitByNewline(s string) []string {
-	lines := strings.Split(s, "\n")
-
-	containsOnlyNewlines := strings.Trim(s, "\n") == ""
-	endsWithEmptyString := len(lines) > 0 && lines[len(lines)-1] == ""
-
-	// "\n\n" produces ["", "", ""] after Split, trim the extra empty string.
-	if containsOnlyNewlines && endsWithEmptyString {
-		return lines[:len(lines)-1]
-	}
-
-	return lines
 }
